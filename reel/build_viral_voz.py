@@ -4,7 +4,7 @@
 Formato de tendencia: gancho POV, pasos 1→5 del horno a tu puerta, cortes al beat (128 BPM),
 zoom-punch, destellos, subtítulos estilo TikTok, primera cucharada y CTA en bucle.
 
-Versión con voz en off: escenas alineadas a las frases de la voz (recortada 3,0 s al inicio).
+Versión con voz en off: escenas alineadas a las frases de la voz (sin recorte) y música andina.
 
 Uso: python3 build_viral_voz.py <medios> <fuentes> <musica.wav> <final.mp4> <carpeta_fotogramas> <voz>
 """
@@ -13,10 +13,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 MEDIA, FONTS, MUSIC, FINAL, SNAP, VOICE = sys.argv[1:7]
-VOICE_TRIM = 3.0
+VOICE_TRIM = 0.0
 os.makedirs(SNAP, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-B = 60 / 128
+B = 60 / 138  # pulso de la música andina (3/4)
 HERE = os.path.dirname(os.path.abspath(__file__)); INV = os.path.join(HERE, "inversion", "assets")
 def m(p): return next(os.path.join(MEDIA, f) for f in os.listdir(MEDIA) if f.startswith(p))
 P = dict(spoon=m("e6bf323c"), tortas=m("483610ce"), horno=os.path.join(INV, "horno_dorado.jpg"),
@@ -128,7 +128,7 @@ STEPS = [("SALE DEL HORNO", [("oven", 1.1, 1.0, .5, .5), ("horno", 1.25, 1.1, .5
          ("LA EMPACAMOS CON AMOR", [("pack", 1.05, 1.15, .5, .5), ("almo", 1.25, 1.1, .5, .45)]),
          ("SALE EN CARRITO…", [("abu", 1.0, 1.08, .5, .5), ("carrito", 1.15, 1.05, .5, .45)]),
          ("…Y LLEGA A TU PUERTA", [("deliv", 1.0, 1.0, .5, .5)])]
-STEP_DUR = [1.75, 2.0, 1.9, 2.1, 2.2]
+STEP_DUR = [2.4, 3.7, 1.8, 1.9, 2.3]
 def make_step(i):
     label, cuts = STEPS[i]; dur = STEP_DUR[i]
     def f(t):
@@ -150,10 +150,10 @@ def make_step(i):
     return f, dur
 
 def s_bite(t):  # 5 beats
-    cv = shot("spoon", t, 3.75, 1.0, 1.35, .45, .38)
+    cv = shot("spoon", t, 3.8, 1.0, 1.35, .45, .38)
     popin(cv, cap("Y CON LA PRIMERA", 92), t, .1, 540, 420)
     popin(cv, cap("CUCHARADA…", 120, YEL), t, B * 1, 540, 560, -2)
-    popin(cv, cap("NO HAY VUELTA ATRÁS", 96), t, 1.75, 540, 1560, 2)
+    popin(cv, cap("NO HAY VUELTA ATRÁS", 96), t, 2.15, 540, 1560, 2)
     return cv
 
 GRID = [("torta", .45, .45), ("almo", .5, .45), ("combo", .45, .5), ("spoon", .5, .4)]
@@ -179,7 +179,7 @@ def s_cta(t):  # 10 beats
     popin(cv, cap("barujshefa.com", 46, YEL, 6, F_XB), t, B * 6.5, 540, 1830)
     return cv
 
-SCENES = [(s_hook, 3.3)] + [make_step(i) for i in range(5)] + [(s_bite, 3.75), (s_cta, 7.6)]
+SCENES = [(s_hook, 4.0)] + [make_step(i) for i in range(5)] + [(s_bite, 3.8), (s_cta, 7.6)]
 starts, acc = [], 0.
 for _, d in SCENES: starts.append(acc); acc += d
 DUR = acc
