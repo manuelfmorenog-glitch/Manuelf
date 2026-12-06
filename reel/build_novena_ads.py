@@ -103,12 +103,12 @@ def pill(text, bg, fg=WHT, size=48, font=F_BLK, padx=40, h=None, border=None):
     img.alpha_composite(tx, ((w - tx.width) // 2, (h - tx.height) // 2)); return img
 
 # Subtítulos (voz en off) – caja oscura translúcida, zona segura (y≈1300–1450)
-SUBS = [(2.0, 4.0, "Ay, no… ¿y ahora qué les doy a todos?"), (4.6, 7.2, "Tranquila, este año la abuela te resuelve."),
-        (9.0, 13.4, "Torta de cuajada, almojábanas del campo, salsa de mora y melaíto artesanal."),
-        (13.5, 16.0, "Todo el sabor de nuestras tradiciones en un solo combo."),
-        (16.5, 19.0, "Para tu empresa, tu conjunto o tu familia."),
-        (19.2, 22.5, "Pregunta por nuestros precios especiales al por mayor."),
-        (23.5, 27.0, "Cuéntanos cuántos son… y nosotros nos encargamos del sabor.")]
+SUBS = [(1.1, 4.1, "Ay, no… ¿y ahora qué les doy a todos?"), (4.5, 7.35, "Tranquila, este año la abuela te resuelve."),
+        (9.1, 14.05, "Torta de cuajada, almojábanas del campo, salsa de mora y melaíto artesanal."),
+        (14.15, 17.0, "Todo el sabor de nuestras tradiciones en un solo combo."),
+        (17.3, 19.8, "Para tu empresa, tu conjunto o tu familia."),
+        (19.95, 22.4, "Pregunta por nuestros precios especiales al por mayor."),
+        (22.9, 26.45, "Cuéntanos cuántos son… y nosotros nos encargamos del sabor.")]
 def subtitle(cv, T, y=1420):
     for a, b, s in SUBS:
         if a <= T <= b:
@@ -135,10 +135,10 @@ G_BOT, G_TOP = grad(bot=900), grad(top=560)
 # ---------- ESCENA 1: chat del grupo (0–4 s) ----------
 BG1 = view(IM["planta"], 1.3, .5, .4).filter(ImageFilter.GaussianBlur(22)).convert("RGBA")
 BG1.alpha_composite(Image.new("RGBA", (W, H), (40, 24, 14, 150)))
-MSGS = [(.35, "Carolina · Contabilidad", "¿Y qué vamos a dar de comer?", (196, 86, 44)),
-        (1.0, "Andrés · Sistemas", "Somos como 80", (40, 120, 170)),
-        (1.6, "Marta · Gerencia", "¿Quién organiza el refrigerio?", (130, 60, 150)),
-        (2.2, "Marta · Gerencia", "@Tú te toca este año", (130, 60, 150))]
+MSGS = [(.25, "Carolina · Contabilidad", "¿Y qué vamos a dar de comer?", (196, 86, 44)),
+        (.7, "Andrés · Sistemas", "Somos como 80", (40, 120, 170)),
+        (1.15, "Marta · Gerencia", "¿Quién organiza el refrigerio?", (130, 60, 150)),
+        (1.6, "Marta · Gerencia", "@Tú te toca este año", (130, 60, 150))]
 def bubble(name, text, col, mine=False):
     f1, f2 = ImageFont.truetype(F_XB, 26), ImageFont.truetype(F_SB, 38)
     tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1))); w = int(max(tmp.textlength(text, font=f2), 0 if mine else tmp.textlength(name, font=f1))) + 56
@@ -164,21 +164,21 @@ def phone_chat(t):
         if t < t0: continue
         b = bubble(name, text, col); k = back((t - t0) / .3); bb = b.resize((max(1, int(b.width * k)), max(1, int(b.height * k))))
         scr.alpha_composite(bb, (30, y)); y += b.height + 26
-    if t > 2.9:  # ella responde
-        b = bubble("", "Ay, no… ¿y ahora qué les doy a todos?", None, True); k = back((t - 2.9) / .3)
+    if t > 1.9:  # ella responde
+        b = bubble("", "Ay, no… ¿y ahora qué les doy a todos?", None, True); k = back((t - 1.9) / .3)
         b = b.resize((max(1, int(b.width * k)), max(1, int(b.height * k)))); scr.alpha_composite(b, (sw - 30 - b.width, y + 10))
     mk = Image.new("L", (sw, sh), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, sw - 1, sh - 1), 70, fill=255); scr.putalpha(mk)
     ph.alpha_composite(scr, (bw, bw)); d.rounded_rectangle((sw / 2 + bw - 90, bw + 14, sw / 2 + bw + 90, bw + 50), 18, fill=(4, 4, 4))
     return ph
 def s1(t):
-    cv = BG1.copy(); shake = 6 * math.sin(t * 40) * math.exp(-((t - 2.2) % 10) * 6) if t > 2.2 else 0
+    cv = BG1.copy(); shake = 6 * math.sin(t * 40) * math.exp(-((t - 1.6) % 10) * 6) if t > 1.6 else 0
     put(cv, phone_chat(t), 540 + shake, 1060, .9, 1, -2)
     pop(cv, pill("¿TE TOCÓ ORGANIZAR LA NOVENA?", RED, WHT, 54, F_BLK, 50, 120, GOLD), t, .15, 540, 330, -2)
     return cv
 
 # ---------- ESCENA 2: la solución (4–9 s) ----------
 def s2(t):
-    T = t + 4
+    T = t + 4.2
     if t < 1.3:  # llega mensaje de Baruj Shefa
         cv = BG1.copy(); ph = phone_chat(4.0); put(cv, ph, 540, 1060, .9 + .5 * eio(t / 1.3), 1, -2 * (1 - eio(t / 1.3)))
         n = Image.new("RGBA", (900, 150), (0, 0, 0, 0)); nd = ImageDraw.Draw(n)
@@ -188,9 +188,9 @@ def s2(t):
         put(cv, n, 540, 260 + (1 - back(t / .35)) * -200, 1, 1)
     else:
         lt = t - 1.3; cuts = [("llenando", 1.25, 1.1, .5, .45), ("crudas", 1.2, 1.05, .5, .55), ("pack", 1.05, 1.12, .5, .5)]
-        j = min(int(lt / 1.25), 2); k, z0, z1, cx, cy = cuts[j]; jt = lt - j * 1.25
+        j = min(int(lt / 1.13), 2); k, z0, z1, cx, cy = cuts[j]; jt = lt - j * 1.13
         base = V["pack"].frame() if k == "pack" else IM[k]
-        cv = view(base, z0 + (z1 - z0) * eio(jt / 1.25), cx, cy).convert("RGBA")
+        cv = view(base, z0 + (z1 - z0) * eio(jt / 1.13), cx, cy).convert("RGBA")
         if jt < .12: cv = Image.blend(cv, Image.new("RGBA", (W, H), WHT), .5 * (1 - jt / .12))
         cv.alpha_composite(G_TOP); cv.alpha_composite(G_BOT); brand(cv)
         pop(cv, pill("HECHO A MANO, COMO LO HACÍA LA ABUELA", TERRA, WHT, 40, F_BLK, 40, 100), t, 1.5, 540, 1640)
@@ -198,31 +198,31 @@ def s2(t):
     return cv
 
 # ---------- ESCENA 3: deseo gastronómico (9–16 s) ----------
-CALL = [(9.4, "Torta de cuajada", (370, 735)), (10.6, "Almojábanas del campo", (930, 520)),
-        (11.8, "Salsa de mora", (760, 830)), (12.8, "Melao artesanal", (1015, 810))]
+CALL = [(9.1, "Torta de cuajada", (370, 735)), (10.33, "Almojábanas del campo", (930, 520)),
+        (11.55, "Salsa de mora", (760, 830)), (12.78, "Melao artesanal", (1015, 810))]
 def s3(t):
-    T = t + 9
-    if T < 13.6:
+    T = t + 8.9
+    if T < 14.1:
         foc = [(370, 735), (930, 520), (760, 830), (1015, 810)]
-        idx = 0 if T < 10.6 else 1 if T < 11.8 else 2 if T < 12.8 else 3
+        idx = 0 if T < 10.33 else 1 if T < 11.55 else 2 if T < 12.78 else 3
         fx, fy = foc[idx]; z = 1.45 + .06 * ((T - CALL[idx][0]) / 1.2)
         cv = view(IM["combo"], z, fx / 1254, fy / 1254).convert("RGBA")
         cv.alpha_composite(G_BOT); brand(cv)
         lab = pill(CALL[idx][1].upper(), RED if idx != 1 else TERRA, WHT, 52, F_BLK, 44, 116, GOLD)
-        put(cv, lab, 540, 1150, back((T - CALL[idx][0]) / .3), 1, [-2, 2, -2, 2][idx])
+        put(cv, lab, 540, 1150, back(max(0, T - CALL[idx][0]) / .3), 1, [-2, 2, -2, 2][idx])
         for i in range(4):  # contador de ingredientes
             ImageDraw.Draw(cv).ellipse((450 + i * 60 - 12, 1270 - 12, 450 + i * 60 + 12, 1270 + 12), fill=GOLD if i <= idx else (120, 100, 80))
     else:
-        lt = T - 13.6
+        lt = T - 14.1
         cv = view(IM["spoon"], 1.25 - .12 * eio(lt / 2.4), .5, .42).convert("RGBA"); cv.alpha_composite(G_BOT); brand(cv)
-        rise(cv, txt("Todo en un solo combo", F_SC, 110, CREAM, shadow=True), t, 4.8, 540, 1130)
+        rise(cv, txt("Todo en un solo combo", F_SC, 110, CREAM, shadow=True), t, 5.7, 540, 1130)
     subtitle(cv, T)
     return cv
 
 # ---------- ESCENA 4: pedidos masivos (16–23 s) ----------
 def s4(t):
-    T = t + 16
-    shots = [("tortas", 0, 1.8), ("pack", 1.8, 3.6), ("deliv", 3.6, 5.6), ("carrito", 5.6, 7.0)]
+    T = t + 17.1
+    shots = [("tortas", 0, 1.4), ("pack", 1.4, 2.8), ("deliv", 2.8, 4.3), ("carrito", 4.3, 5.5)]
     for k, a, b in shots:
         if a <= t < b or (k == "carrito" and t >= a): break
     lt = t - a
@@ -239,8 +239,8 @@ def s4(t):
     for i, (t0, s) in enumerate(nums):
         pop(cv, txt(s, F_BLK, 104 if i < 3 else 64, WHT if i < 3 else GOLD, stroke=6), t, t0, x0[i], 470 if i < 3 else 480)
     pop(cv, txt("invitados?", F_BLK, 64, WHT, stroke=5), t, 2.1, 540, 590)
-    if t > 3.0:
-        pop(cv, pill("PRECIOS ESPECIALES AL POR MAYOR", RED, WHT, 50, F_BLK, 44, 118, GOLD), t, 3.0, 540, 1150)
+    if t > 2.85:
+        pop(cv, pill("PRECIOS ESPECIALES AL POR MAYOR", RED, WHT, 50, F_BLK, 44, 118, GOLD), t, 2.85, 540, 1150)
     for i, s in enumerate(["Empresas", "Conjuntos", "Familias", "Eventos"]):
         pop(cv, pill(s, (255, 255, 255, 230), INK, 34, F_XB, 26, 76), t, .6 + .35 * i, 160 + i * 253, 1260)
     subtitle(cv, T)
@@ -264,7 +264,7 @@ def lights(cv, t):
         tw = .6 + .4 * math.sin(t * 5 + i); g.ellipse((x - 28, y - 28, x + 28, y + 28), fill=c + (int(90 * tw),)); d.ellipse((x - 11, y - 13, x + 11, y + 15), fill=c)
     cv.alpha_composite(gl.filter(ImageFilter.GaussianBlur(12)))
 def s5(t):
-    T = t + 23
+    T = t + 22.6
     cv = WOOD_BG.copy(); lights(cv, t)
     sz = 760; ph = view(IM["combo"], 1.0, .5, .5, sz, sz).convert("RGBA")
     mk = Image.new("L", (sz, sz), 0); ImageDraw.Draw(mk).rounded_rectangle((0, 0, sz - 1, sz - 1), 44, fill=255); ph.putalpha(mk)
@@ -280,24 +280,24 @@ def s5(t):
         pul = 1 + .035 * math.sin(max(0, t - 2.8) * 6)
         cta = pill("COTIZA TU NOVENA POR WHATSAPP", WA, WHT, 44, F_BLK, 40, 112); put(cv, cta, 540, 1500, back((t - 2.3) / .35) * pul)
     rise(cv, txt("319 653 6874", F_BLK, 60, WHT, shadow=True), t, 2.8, 540, 1600)
-    if T >= 27.0:
-        k = eo((T - 27) / .5)
+    if T >= 26.5:
+        k = eo((T - 26.5) / .5)
         put(cv, txt("Baruj Shefa", F_SC, 92, TERRA), 540, 245, 1, k)
         put(cv, txt("Tradición que se disfruta hasta el final", F_PFI, 40, CREAM, shadow=True), 540, 1690, 1, k)
     else:
-        subtitle(cv, T, 1690)
+        subtitle(cv, T, 1010)
     return cv
 
 def whip(prev, cur, k):
     e = eio(k); out = Image.new("RGB", (W, H)); out.paste(prev, (int(-e * W), 0)); out.paste(cur, (int(W - e * W), 0))
     return out.filter(ImageFilter.BoxBlur(int(24 * (1 - abs(2 * k - 1)))))
-SCENES = [(0.0, s1), (4.0, s2), (9.0, s3), (16.0, s4), (23.0, s5)]
-DUR = 29.5
+SCENES = [(0.0, s1), (4.2, s2), (8.9, s3), (17.1, s4), (22.6, s5)]
+DUR = 30.0
 
 AUD = AUDIO
 if VO1 or VO2:
     mix = os.path.join(SNAP, "mezcla.wav"); ins = ["-i", AUDIO]; fl = ""; labs = []
-    for i, (vo, at) in enumerate([(VO1, 2.0), (VO2, 4.6)]):
+    for i, (vo, at) in enumerate([(VO1, 0.0), (VO2, 0.0)]):
         if not vo: continue
         ins += ["-i", vo]; n = len(labs) + 1
         fl += f"[{n}:a]aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-15,adelay={int(at * 1000)}|{int(at * 1000)},apad=whole_dur={DUR}[v{n}];"
